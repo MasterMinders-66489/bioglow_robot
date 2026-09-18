@@ -29,26 +29,35 @@ Each team member is responsible for **one dedicated mission file**. You will onl
 
 ## 🛠️ Step 1: Initial Setup (One-time)
 
-### 1. Accept the GitHub Invite
+### 1. Install Python (Required)
+Python is needed so the IDE can give you code autocomplete, check for syntax errors, and run code tools.
+1. Download Python from **[python.org/downloads](https://www.python.org/downloads/)** (choose Python 3.10, 3.11, or newer).
+2. **⚠️ VERY IMPORTANT (Windows users):** When the installer opens, check the box at the bottom that says **"Add python.exe to PATH"** before clicking Install!
+3. To verify it is installed, open your terminal / command prompt and type:
+   ```bash
+   python --version
+   ```
+
+### 2. Accept the GitHub Invite
 1. Check your email for an invitation to join **`rfguys-design/bioglow_robot`**.
 2. Click **Accept invitation** (or visit https://github.com/rfguys-design/bioglow_robot).
 
-### 2. Clone (Download) the Project to Your Computer
+### 3. Clone (Download) the Project to Your Computer
 Open a terminal / Git Bash or GitHub Desktop, and run:
 ```bash
 git clone https://github.com/rfguys-design/bioglow_robot.git
 ```
 *(Or in Antigravity IDE: Press `Ctrl+Shift+P`, type `Git: Clone`, paste `https://github.com/rfguys-design/bioglow_robot.git`, and choose a folder).*
 
-### 3. Open the Project in Antigravity IDE
+### 4. Open the Project in Antigravity IDE
 1. Open **Antigravity IDE**.
 2. Go to **File** ➔ **Open Folder...**
 3. Select the `bioglow_robot` folder.
 
-### 4. Install the Pybricks Extension
+### 5. Install the Python & Pybricks Extensions
 1. In Antigravity IDE, click on the **Extensions** icon on the left sidebar (or press `Ctrl+Shift+X`).
-2. Search for **Pybricks**.
-3. Click **Install**.
+2. Search for **Python** (by Microsoft) and click **Install** (gives you syntax highlighting and error checking).
+3. Search for **Pybricks** and click **Install** (lets you connect and download to the Spike Prime hub).
 
 ---
 
