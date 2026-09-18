@@ -3,13 +3,13 @@ from pybricks.tools import wait, Matrix
 from robot import hub, stopmotors, catcherr, batteryinfo
 
 # Import all mission runs
-import run1
-import run2
+import run1_Alekhya
+import run2_Lincoln
 import cross
-import run3
-import run4
-import run5
-import run6
+import run3_Omar
+import run4_Eric
+import run5_Bryan
+import run6_Liam
 
 # ================================ Image bitmaps ================================
 
@@ -79,13 +79,13 @@ icons = {
 # Menu list: [Icon, Callback]
 runindex: int = 0
 runs = [
-    [digits[1], run1.run],
-    [digits[2], run2.run],
+    [digits[1], run1_Alekhya.run],
+    [digits[2], run2_Lincoln.run],
     [Icon.ARROW_RIGHT, cross.run],
-    [digits[3], run3.run],
-    [digits[4], run4.run],
-    [digits[5], run5.run],
-    [digits[6], run6.run],
+    [digits[3], run3_Omar.run],
+    [digits[4], run4_Eric.run],
+    [digits[5], run5_Bryan.run],
+    [digits[6], run6_Liam.run],
     [icons["battery"], batteryinfo],
 ]
 numruns: int = len(runs)

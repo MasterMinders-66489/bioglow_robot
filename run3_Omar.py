@@ -48,5 +48,6 @@ def run() -> None:
     drivebase.straight(-960)
     '''
 
-# Alias run3 to run so both work
+# Aliases so both work
 run3 = run
+run3_Omar = run

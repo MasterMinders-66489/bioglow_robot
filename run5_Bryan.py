@@ -27,5 +27,6 @@ def run() -> None:
     turnto(-140) # going to east
     drivebase.straight(250)
 
-# Alias run5 to run so both work
+# Aliases so both work
 run5 = run
+run5_Bryan = run

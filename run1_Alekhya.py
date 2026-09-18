@@ -34,5 +34,6 @@ def run() -> None:
     motorattachmentleft.run_target(600, -365)
     drivebase.straight(-700)
 
-# Alias run1 to run so both work
+# Aliases so both work
 run1 = run
+run1_Alekhya = run

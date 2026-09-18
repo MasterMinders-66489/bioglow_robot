@@ -30,5 +30,6 @@ def run() -> None:
     turnto(-80) # go home
     drivebase.straight(-600)
 
-# Alias run4 to run so both work
+# Aliases so both work
 run4 = run
+run4_Eric = run
