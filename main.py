@@ -5,7 +5,6 @@ from robot import hub, stopmotors, catcherr, batteryinfo
 # Import all mission runs
 import run1_Alekhya
 import run2_Lincoln
-import cross
 import run3_Omar
 import run4_Eric
 import run5_Bryan
@@ -81,7 +80,6 @@ runindex: int = 0
 runs = [
     [digits[1], run1_Alekhya.run],
     [digits[2], run2_Lincoln.run],
-    [Icon.ARROW_RIGHT, cross.run],
     [digits[3], run3_Omar.run],
     [digits[4], run4_Eric.run],
     [digits[5], run5_Bryan.run],
