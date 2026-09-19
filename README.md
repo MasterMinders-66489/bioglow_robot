@@ -28,11 +28,12 @@ Codebase for the BioGlow First LEGO League (FLL) robot powered by **Pybricks** a
 
 ## 🚀 Getting Started
 
-1. **Install Python:** Download Python (3.10+) from [python.org](https://www.python.org/downloads/) *(make sure to check "Add python.exe to PATH" on Windows)*.
+1. **Install Python:** Download Python (3.10+) from [python.org](https://www.python.org/downloads/) *(check "Add python.exe to PATH" on Windows)*.
 2. **Clone the repository:**
    ```bash
    git clone https://github.com/rfguys-design/bioglow_robot.git
    ```
 3. **Open the folder** in **Antigravity IDE**.
-4. **Install extensions:** Install the **Python** and **Pybricks** extensions.
-5. **Read `TEAM_GUIDE.md`** for the complete branching rules, hub connection instructions, and coding cheat sheet!
+4. **Switch to the `dev` branch:** Click `main` in the bottom-left status bar and select `dev`. *(All day-to-day team coding happens on `dev`!)*
+5. **Install extensions:** Install the **Python** and **Pybricks** extensions.
+6. **Read `TEAM_GUIDE.md`** for the complete daily workflow, hub connection guide, and coding cheat sheet!
