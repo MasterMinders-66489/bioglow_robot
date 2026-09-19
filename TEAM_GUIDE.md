@@ -10,15 +10,18 @@ Each team member is responsible for **one dedicated mission file**. You will onl
 
 | Team Member | Run File | Mission / Purpose |
 | :--- | :--- | :--- |
-| **Alekhya** | `run1_Alekhya.py` | Shipwreck & Crane mission |
-| **Lincoln** | `run2_Lincoln.py` | Brush, Topsoil & Minecart missions |
-| **Omar** | `run3_Omar.py` | Forge & Millstone missions |
-| **Eric** | `run4_Eric.py` | Basket & Ring missions |
-| **Bryan** | `run5_Bryan.py` | Run 5 missions |
-| **Liam** | `run6_Liam.py` | Run 6 missions |
+| **Alekhya** | `run_Alekhya.py` | Shipwreck & Crane mission |
+| **Lincoln** | `run_Lincoln.py` | Brush, Topsoil & Minecart missions |
+| **Omar** | `run_Omar.py` | Forge & Millstone missions |
+| **Eric** | `run_Eric.py` | Basket & Ring missions |
+| **Bryan** | `run_Bryan.py` | Run 5 missions |
+| **Liam** | `run_Liam.py` | Run 6 missions |
 | **Shared** | `cross.py` | Field cross transition (available as needed) |
 | **Shared / Coach** | `robot.py` | Robot hardware config & helpers (**Do NOT edit directly**) |
 | **Shared / Coach** | `main.py` | Hub 5x5 menu selector & launcher (**Do NOT edit directly**) |
+
+> [!TIP]
+> **Flexible Run Order:** Files are named by person (e.g., `run_Alekhya.py`) rather than number. This means our team can easily re-order which run happens 1st, 2nd, or 3rd in `main.py` at any time without needing to rename files!
 
 > [!IMPORTANT]
 > **The Golden Rule:** **Only edit your assigned run file!** 
@@ -79,7 +82,7 @@ git clone https://github.com/rfguys-design/bioglow_robot.git
 
 ```mermaid
 flowchart TD
-    A["1. Pull latest 'main' branch"] --> B["2. Switch to your personal branch (e.g., 'run1-alekhya')"]
+    A["1. Pull latest 'main' branch"] --> B["2. Switch to your personal branch (e.g., 'run-alekhya')"]
     B --> C["3. Edit ONLY your run file & test on the mat"]
     C --> D["4. Commit & Push your changes to GitHub"]
     D --> E["5. When mission is perfected: Create Pull Request to merge into 'main'"]
@@ -90,12 +93,12 @@ Never work directly on `main`. Create your own branch named after your run and n
 * In the bottom-left status bar of Antigravity, click on `main` (or open the Source Control tab on the left `Ctrl+Shift+G`).
 * Click **Create new branch...**
 * Name it:
-  * Alekhya: `run1-alekhya`
-  * Lincoln: `run2-lincoln`
-  * Omar: `run3-omar`
-  * Eric: `run4-eric`
-  * Bryan: `run5-bryan`
-  * Liam: `run6-liam`
+  * Alekhya: `run-alekhya`
+  * Lincoln: `run-lincoln`
+  * Omar: `run-omar`
+  * Eric: `run-eric`
+  * Bryan: `run-bryan`
+  * Liam: `run-liam`
 
 ### 2. Daily Practice Routine
 1. **Get latest changes from teammates:**
@@ -108,7 +111,7 @@ Never work directly on `main`. Create your own branch named after your run and n
    *(Or in Antigravity's Source Control panel, click `...` ➔ **Pull**).*
 
 2. **Edit your code:**
-   * Open your file (e.g., `run1_Alekhya.py`).
+   * Open your file (e.g., `run_Alekhya.py`).
    * Write your mission movements, motor speeds, and wait commands.
    * Test on the practice mat.
 

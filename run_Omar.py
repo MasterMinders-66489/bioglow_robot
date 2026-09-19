@@ -49,5 +49,5 @@ def run() -> None:
     '''
 
 # Aliases so both work
+run_Omar = run
 run3 = run
-run3_Omar = run

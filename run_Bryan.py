@@ -28,5 +28,5 @@ def run() -> None:
     drivebase.straight(250)
 
 # Aliases so both work
+run_Bryan = run
 run5 = run
-run5_Bryan = run
