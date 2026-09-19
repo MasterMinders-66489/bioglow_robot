@@ -8,14 +8,14 @@ Welcome to the **BioGlow** First LEGO League (FLL) robotics codebase! This guide
 
 Each team member is responsible for **one dedicated mission file**. You will only edit your assigned file:
 
-| Team Member | Run File | Mission / Purpose |
+| Team Member | Run File | Assigned Missions |
 | :--- | :--- | :--- |
-| **Alekhya** | `run_Alekhya.py` | Shipwreck & Crane mission |
-| **Lincoln** | `run_Lincoln.py` | Brush, Topsoil & Minecart missions |
-| **Omar** | `run_Omar.py` | Forge & Millstone missions |
-| **Eric** | `run_Eric.py` | Basket & Ring missions |
-| **Bryan** | `run_Bryan.py` | Run 5 missions |
-| **Liam** | `run_Liam.py` | Run 6 missions |
+| **Omar** | `run_Omar.py` | **Mission 01:** Drone Survey & **Mission 02:** Exploding Seeds |
+| **Alekhya** | `run_Alekhya.py` | **Mission 04:** Lucky Leaves & **Mission 05:** Reaching Roots |
+| **Bryan** | `run_Bryan.py` | **Mission 06:** Leafcutter Frenzy, **Mission 07:** Humongous Fungus & **Mission 11:** Window to the Past |
+| **Lincoln** | `run_Lincoln.py` | **Mission 08:** Tangled & **Mission 09:** Research Platform |
+| **Liam** | `run_Liam.py` | **Mission 12:** Forest Elder & **Mission 13:** Keystone Species |
+| **Eric** | `run_Eric.py` | **Mission 15:** Biocentric Architecture |
 | **Shared** | `cross.py` | Field cross transition (available as needed) |
 | **Shared / Coach** | `robot.py` | Robot hardware config & helpers (**Do NOT edit directly**) |
 | **Shared / Coach** | `main.py` | Hub 5x5 menu selector & launcher (**Do NOT edit directly**) |

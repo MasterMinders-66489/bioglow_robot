@@ -12,14 +12,14 @@ Codebase for the BioGlow First LEGO League (FLL) robot powered by **Pybricks** a
 
 ## 👥 Run Assignments
 
-| Member | Mission File | Description |
+| Member | Mission File | Assigned Missions |
 | :--- | :--- | :--- |
-| **Alekhya** | `run_Alekhya.py` | Shipwreck & Crane mission |
-| **Lincoln** | `run_Lincoln.py` | Brush, Topsoil & Minecart missions |
-| **Omar** | `run_Omar.py` | Forge & Millstone missions |
-| **Eric** | `run_Eric.py` | Basket & Ring missions |
-| **Bryan** | `run_Bryan.py` | Run 5 missions |
-| **Liam** | `run_Liam.py` | Run 6 missions |
+| **Omar** | `run_Omar.py` | **Mission 01:** Drone Survey & **Mission 02:** Exploding Seeds |
+| **Alekhya** | `run_Alekhya.py` | **Mission 04:** Lucky Leaves & **Mission 05:** Reaching Roots |
+| **Bryan** | `run_Bryan.py` | **Mission 06:** Leafcutter Frenzy, **Mission 07:** Humongous Fungus & **Mission 11:** Window to the Past |
+| **Lincoln** | `run_Lincoln.py` | **Mission 08:** Tangled & **Mission 09:** Research Platform |
+| **Liam** | `run_Liam.py` | **Mission 12:** Forest Elder & **Mission 13:** Keystone Species |
+| **Eric** | `run_Eric.py` | **Mission 15:** Biocentric Architecture |
 | **Shared** | `cross.py` | Field cross transition run |
 | **Shared** | `robot.py` | Hardware configuration & helpers |
 | **Shared** | `main.py` | Hub 5x5 menu selector |

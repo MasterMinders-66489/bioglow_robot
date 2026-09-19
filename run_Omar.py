@@ -1,3 +1,6 @@
+# ==============================================================================
+# Omar - Mission 01: Drone Survey & Mission 02: Exploding Seeds
+# ==============================================================================
 from pybricks.tools import wait
 from robot import (
     hub,
