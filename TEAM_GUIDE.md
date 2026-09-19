@@ -66,66 +66,91 @@ git clone https://github.com/rfguys-design/bioglow_robot.git
 
 ## 🔌 Step 2: Connecting the Robot & Running Code
 
-1. Turn on the Spike Prime Hub (press the Center button).
-2. Ensure Bluetooth is enabled on your computer.
-3. Open `main.py` in Antigravity IDE.
-4. Click the **Pybricks / Bluetooth** icon in the sidebar or bottom status bar to pair with the Spike Prime hub.
-5. Click **Download and Run** (or the Play button).
-6. **Using the Robot Menu:**
-   * **Left / Right Buttons**: Cycle through numbers (`1` to `6`) and the battery indicator.
-   * **Center Button**: Launch the selected run!
-   * **Bluetooth Button**: Emergency Stop button.
+1. **Turn on the Spike Prime Hub** (hold the Center button until it beeps and lights up).
+2. **Ensure Bluetooth is enabled** on your computer.
+3. Look at the bottom blue status bar in Antigravity IDE and click **"Select LEGO robot"**:
+   * A dropdown menu will appear at the top of your screen.
+   * Choose **SPIKE Prime Hub** (or Bluetooth / Pybricks Hub).
+   * In the Bluetooth pairing popup, select your hub and click **Pair / Connect**.
+4. Once connected, the status bar will display your robot's name and battery level.
+5. Open **`main.py`** in the editor.
+6. Click the **Play button (▶)** in the top-right corner of Antigravity to download and run the project!
+7. **Using the Robot Hub Menu:**
+   * **Left / Right Buttons:** Cycle through run numbers (`1` to `6`) and battery info.
+   * **Center Button:** Launches the selected run!
+   * **Bluetooth Button:** Emergency Stop (aborts the run immediately).
 
 ---
 
-## 🌿 Step 3: Git Workflow (How to Work Daily)
+## 🌿 Step 3: Daily Routine – Every Time You Open Antigravity
+
+Follow this exact step-by-step routine every time you sit down to work:
 
 ```mermaid
 flowchart TD
-    A["1. Pull latest 'main' branch"] --> B["2. Switch to your personal branch (e.g., 'run-alekhya')"]
-    B --> C["3. Edit ONLY your run file & test on the mat"]
-    C --> D["4. Commit & Push your changes to GitHub"]
-    D --> E["5. When mission is perfected: Create Pull Request to merge into 'main'"]
+    A["1. Open Antigravity & Check Branch (e.g., 'run-bryan')"] --> B["2. Click Sync / Pull to get latest changes"]
+    B --> C["3. Connect Robot ('Select LEGO robot' in status bar)"]
+    C --> D["4. Edit ONLY your run file (e.g., run_Bryan.py)"]
+    D --> E["5. Test: Open main.py & click Play ▶"]
+    E --> F["6. End of practice: Commit & Push to GitHub"]
 ```
 
-### 1. Create Your Personal Branch (Do this first time)
-Never work directly on `main`. Create your own branch named after your run and name:
-* In the bottom-left status bar of Antigravity, click on `main` (or open the Source Control tab on the left `Ctrl+Shift+G`).
-* Click **Create new branch...**
-* Name it:
-  * Alekhya: `run-alekhya`
-  * Lincoln: `run-lincoln`
-  * Omar: `run-omar`
-  * Eric: `run-eric`
-  * Bryan: `run-bryan`
-  * Liam: `run-liam`
+### ✅ Step-by-Step Daily Checklist:
 
-### 2. Daily Practice Routine
-1. **Get latest changes from teammates:**
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout <your-branch>
-   git merge main
-   ```
-   *(Or in Antigravity's Source Control panel, click `...` ➔ **Pull**).*
+#### 1. Check Your Branch (Bottom-Left Corner)
+* Look at the bottom-left corner of the Antigravity window.
+* It should display **your branch name** (e.g., `run-bryan` or `run-alekhya`), **NOT** `main`.
+* *If it says `main`:* Click on `main` in the bottom-left bar, and choose your personal branch from the list. (If you haven't created your branch yet, see below).
 
-2. **Edit your code:**
-   * Open your file (e.g., `run_Alekhya.py`).
-   * Write your mission movements, motor speeds, and wait commands.
-   * Test on the practice mat.
+#### 2. Pull Latest Changes from GitHub (Get Your Teammates' Updates)
+Before editing, make sure you have the newest code from the team:
+* **Visual Way (Easiest):**
+  1. Click the **Source Control** icon on the left sidebar (looks like a branching tree, or press `Ctrl+Shift+G`).
+  2. Click the **three dots (`...`)** at the top of the Source Control panel.
+  3. Click **Pull**.
+* **Terminal Way:**
+  ```bash
+  git pull origin main
+  ```
 
-3. **Save and Upload (Commit & Push):**
-   * Open the **Source Control** tab on the left (`Ctrl+Shift+G`).
-   * You will see your changed file under **Changes**.
-   * Type a short message describing what you did (e.g., *"Fixed turn angle for crane mission"*).
-   * Click the checkmark **Commit** button.
-   * Click **Sync Changes** (or **Push**).
+#### 3. Connect to the Robot
+* Turn on your Spike Prime Hub.
+* Click **"Select LEGO robot"** in the bottom status bar and connect.
 
-4. **When your run is 100% finished and tested:**
-   * Go to https://github.com/rfguys-design/bioglow_robot.
-   * Click **Compare & pull request**.
-   * Ask the coach or team lead to review and merge it into `main`!
+#### 4. Edit ONLY Your Assigned File
+* Open your file (e.g. `run_Bryan.py` or `run_Omar.py`).
+* Write and adjust your mission movements.
+* Remember: **Never edit `robot.py` or `main.py`!**
+
+#### 5. Test on the Robot Mat
+* Click on the **`main.py`** tab so it is active in your editor.
+* Click the **Play button (▶)** in the top-right corner.
+* On the robot hub screen, use the **Right button** to navigate to your run number, then press the **Center button** to launch it!
+
+#### 6. End of Practice: Save & Push to GitHub (Never Lose Your Work!)
+When practice is over or your mission improves, upload your progress to GitHub:
+1. Open the **Source Control** tab on the left (`Ctrl+Shift+G`).
+2. You will see your run file listed under **Changes**.
+3. In the "Message" box, type a short note about what you changed (e.g., *"Added second turn and lowered speed to 400"*).
+4. Click the blue **Commit** button (or the checkmark icon).
+5. Click **Sync Changes** (or **Push**).
+*Your work is now safely saved in the cloud on GitHub!*
+
+---
+
+### 🆕 First-Time Only: Creating Your Branch
+You only need to do this once on your computer:
+1. Open Antigravity IDE with the `bioglow_robot` folder.
+2. In the bottom-left status bar, click on **`main`**.
+3. Select **"Create new branch..."** from the top menu.
+4. Name your branch using lowercase and dashes:
+   * Alekhya: `run-alekhya`
+   * Lincoln: `run-lincoln`
+   * Omar: `run-omar`
+   * Eric: `run-eric`
+   * Bryan: `run-bryan`
+   * Liam: `run-liam`
+5. Press `Enter`. You are now working safely on your own branch!
 
 ---
 
