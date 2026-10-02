@@ -170,7 +170,7 @@ def cross() -> None:
     #drivebase.settings(600, 500, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
     runindex += 1
 
-def run3() -> None:
+def run3() -> None: #Omar's run
     global runindex
     
     #motorattachmentright.dc(-30)
