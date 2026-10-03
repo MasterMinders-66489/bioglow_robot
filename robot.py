@@ -110,8 +110,67 @@ def run_command(cmd_args: list[str]) -> int:
         print("Please ensure the virtual environment is set up: python3 -m venv .venv && pip install pybricksdev")
         return 1
     except KeyboardInterrupt:
-        print("\nProgram stopped by user.")
+        print("\n⏹️ Disconnected from hub.")
         return 0
+def scan_bluetooth_devices():
+    """Scans for nearby Pybricks hubs via Bluetooth Low Energy."""
+    try:
+        import asyncio
+        from bleak import BleakScanner
+        from pybricksdev.ble import PYBRICKS_SERVICE_UUID
+    except ImportError:
+        print("⚠️ Bleak or pybricksdev library not found in current environment.")
+        print("Run: pip install bleak pybricksdev (or activate .venv)")
+        return 1
+
+    async def _scan():
+        print("📡 Scanning for Bluetooth devices (8s)...")
+        try:
+            discovered = await BleakScanner.discover(timeout=8.0, return_adv=True)
+        except Exception as e:
+            print(f"❌ Bluetooth scan error: {e}")
+            return 1
+
+        pybricks_hubs = []
+        other_lego = []
+
+        for d, adv in discovered.values():
+            uuids = [str(u).lower() for u in (adv.service_uuids or [])]
+            name = adv.local_name or d.name or ""
+            is_pybricks = (
+                PYBRICKS_SERVICE_UUID.lower() in uuids
+                or any("c5f50001" in u for u in uuids)
+                or "pybrick" in name.lower()
+            )
+            if is_pybricks:
+                pybricks_hubs.append((name or "Pybricks Hub", d.address, adv.rssi))
+            elif "lego" in name.lower() or "spike" in name.lower() or any("fd02" in u for u in uuids):
+                other_lego.append((name or "LEGO Device", d.address, adv.rssi))
+
+        if pybricks_hubs:
+            print(f"\n✅ Found {len(pybricks_hubs)} Pybricks Hub(s):")
+            for name, addr, rssi in pybricks_hubs:
+                print(f"   • {name} (Signal: {rssi} dBm, Address: {addr})")
+            print(f"\nTo run your program on this hub:")
+            print(f"   ./run_ble.sh bioglow_bryan.py \"{pybricks_hubs[0][0]}\"")
+        else:
+            print("\n❌ No Pybricks Hub detected in range.")
+            if other_lego:
+                print("\nFound other LEGO device(s) (not running Pybricks firmware or not in Pybricks mode):")
+                for name, addr, rssi in other_lego:
+                    print(f"   • {name} ({addr})")
+
+            print("\n💡 Troubleshooting Checklist:")
+            print("   1. Hub Powered On: Press the center button once. Status LED must be ON.")
+            print("   2. Bluetooth Advertising: The status light must be pulsing/blinking blue.")
+            print("   3. Disconnect Other Apps: Close any browser tabs with code.pybricks.com, or the LEGO app.")
+            print("   4. Stop Running Programs: If the hub is already running code, press the center button to stop it.")
+            print("   5. USB Cable: You can also connect directly via USB cable:")
+            print("      ./run_usb.sh bioglow_bryan.py")
+
+        return 0
+
+    return asyncio.run(_scan())
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help", "help"):
@@ -224,8 +283,7 @@ Parameters:
         sys.exit(ret)
 
     elif cmd in ("devices", "scan"):
-        print("📡 Scanning for Bluetooth devices...")
-        sys.exit(run_command(base_cmd + ["lwp3", "repl"]))
+        sys.exit(scan_bluetooth_devices())
 
     else:
         # Check if first argument is actually a python file: e.g. python robot.py bioGlow_lincoln.py
@@ -239,4 +297,8 @@ Parameters:
             sys.exit(1)
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("\n⏹️ Disconnected from hub.")
+        sys.exit(0)
