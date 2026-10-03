@@ -144,6 +144,131 @@ Validate and compile your MicroPython script into bytecode without connecting to
 
 ---
 
+## 📊 Instrumenting & Reading Device Data in Terminal
+
+Pybricks automatically streams all standard Python `print(...)` statements over Bluetooth (BLE) or USB directly into your terminal in real time. You can instrument any script to monitor sensor feedback, diagnose motor positions, and tune FLL missions.
+
+### 1. Ready-to-Run Telemetry Dashboard (`telemetry.py`)
+
+A pre-built diagnostic tool [telemetry.py](telemetry.py) is included in the workspace:
+
+```bash
+./run_ble.sh telemetry.py "DCR-24"
+```
+
+**Live Output in Terminal:**
+```text
+Heading:   44.8° | Drive: L=  320° R=  318° | Attach: L=  -45° R=   90° | Batt: 8.24V
+Heading:   45.1° | Drive: L=  320° R=  318° | Attach: L=  -45° R=   90° | Batt: 8.24V
+```
+
+- **Hand-Tuning Targets**: Move the robot or attachments by hand on the mat to read exact degree targets live.
+- **Zero-Out Button**: Press the **Center button** on the hub to reset all angles back to `0°`.
+- **Disconnect**: Press `Ctrl+C` in your terminal when finished.
+
+---
+
+### 2. Instrumenting Your Own Scripts (`bioglow_bryan.py`)
+
+Add `print(...)` calls at key milestones in your code to inspect hardware values during a run:
+
+#### 🧭 Gyro / IMU
+```python
+# Current heading (yaw angle in degrees):
+heading = hub.imu.heading()
+print(f"Heading: {heading}°")
+
+# Pitch and roll tilt:
+pitch, roll = hub.imu.tilt()
+print(f"Pitch: {pitch}°, Roll: {roll}°")
+
+# Reset heading to 0° (e.g. after squaring up against a wall):
+hub.imu.reset_heading(0)
+```
+
+#### ⚙️ Motor Position, Speed & Load
+```python
+# Current position of a motor in degrees:
+left_pos = motordriveleft.angle()
+attachment_pos = motorattachmentleft.angle()
+print(f"Drive Left: {left_pos}°, Attachment: {attachment_pos}°")
+
+# Motor rotational speed (deg/s):
+speed = motordriveleft.speed()
+
+# Motor load / resistance torque (useful for stall detection):
+load = motorattachmentleft.load()
+print(f"Attachment motor load: {load} mNm")
+
+# Reset motor angle counter to 0:
+motorattachmentleft.reset_angle(0)
+```
+
+#### 📏 DriveBase Tracking
+```python
+# Distance driven since last reset (in mm):
+dist = drivebase.distance()
+angle = drivebase.angle()
+print(f"Driven: {dist} mm | Angle: {angle}°")
+
+# Reset drivebase distance and angle counters:
+drivebase.reset()
+```
+
+#### 🎨 Color & Distance Sensors (if equipped)
+```python
+# Surface reflection percentage (0 - 100%):
+reflection = colorsensor.reflection()
+print(f"Floor Reflection: {reflection}%")
+
+# Detected color:
+detected_color = colorsensor.color()
+print(f"Detected Color: {detected_color}")
+
+# Distance to obstacle (mm):
+distance_mm = ultrasonicsensor.distance()
+print(f"Obstacle Distance: {distance_mm} mm")
+```
+
+#### 🔋 Battery & Power
+```python
+# Battery voltage (V) and current draw (mA):
+voltage_v = hub.battery.voltage() / 1000.0
+current_ma = hub.battery.current()
+print(f"Battery: {voltage_v:.2f}V, Current: {current_ma}mA")
+```
+
+---
+
+### 3. Practical Instrumentation Patterns
+
+#### Pattern A: Logging Mission Step Progress
+```python
+def run1():
+    initrun(0)
+    print(f"▶️ [Run 1] Started at heading {hub.imu.heading()}°")
+    
+    drivebase.straight(300)
+    print(f"  ✓ Reached target 1: Dist={drivebase.distance()}mm, Heading={hub.imu.heading()}°")
+    
+    motorattachmentleft.run_target(500, 180)
+    print(f"  ✓ Attachment deployed to {motorattachmentleft.angle()}°")
+```
+
+#### Pattern B: Hand-Tuning Attachment Angles
+To find the exact target angle for an attachment mechanism without guessing:
+```python
+print("Rotate the attachment by hand to the desired position...")
+while True:
+    print(f"Attachment Angle: {motorattachmentleft.angle()}°", end="\r")
+    wait(100)
+```
+
+> [!TIP]
+> **Viewing Live Logs**: Run your script **without** `--no-wait` (e.g. `./run_ble.sh bioglow_bryan.py "DCR-24"`). Your terminal will stay connected and display all instrumented output in real time. Press `Ctrl+C` when you want to detach.
+
+---
+
 ## 🤖 Unified Python CLI Runner (`robot.py`)
 
 All platform shell scripts wrap around [robot.py](robot.py). You can also run it directly:
