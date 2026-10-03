@@ -9,6 +9,7 @@ Robotics codebase for LEGO SPIKE Prime running [Pybricks MicroPython firmware](h
 Ensure **Python 3.10+** is installed on your computer.
 
 ### macOS / Linux
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -16,6 +17,7 @@ pip install -r requirements.txt
 ```
 
 ### Windows (Command Prompt / PowerShell)
+
 ```powershell
 python -m venv .venv
 .venv\Scripts\activate
@@ -30,12 +32,15 @@ Before uploading code over Bluetooth, make sure your SPIKE Prime hub is detected
 
 1. **Turn on the Hub**: Press the center button once. The status light will pulse/blink blue.
 2. **Scan for devices**:
+
    ```bash
    python robot.py devices
    ```
+
    *(or `python robot.py scan`)*
 
 **Sample Output:**
+
 ```text
 📡 Scanning for Bluetooth devices (8s)...
 
@@ -55,6 +60,7 @@ To run your program on this hub:
 Turn on your SPIKE Prime hub (blinking/pulsing blue light).
 
 - **macOS / Linux:**
+
   ```bash
   # Run directly with your script:
   ./run_ble.sh bioglow_bryan.py
@@ -70,6 +76,7 @@ Turn on your SPIKE Prime hub (blinking/pulsing blue light).
   ```
 
 - **Windows (Command Prompt / Batch):**
+
   ```cmd
   run_ble.bat bioglow_bryan.py "DCR-24"
   run_ble.bat bioglow_bryan.py "DCR-24" --no-wait
@@ -77,6 +84,7 @@ Turn on your SPIKE Prime hub (blinking/pulsing blue light).
   ```
 
 - **Windows (PowerShell):**
+
   ```powershell
   .\run_ble.ps1 bioglow_bryan.py "DCR-24"
   .\run_ble.ps1 bioglow_bryan.py "DCR-24" --no-wait
@@ -86,6 +94,7 @@ Turn on your SPIKE Prime hub (blinking/pulsing blue light).
 > [!NOTE]
 > **Why does the script stay connected by default?**
 > By default, `pybricksdev` stays attached to your hub to stream real-time sensor data and `print(...)` statements to your terminal while your code runs. Because mission selector scripts use an infinite `while True:` loop, the program stays active on the robot until you stop it.
+>
 > - **To run standalone and exit immediately**: Add `--no-wait`.
 > - **To disconnect manually**: Press `Ctrl+C` in your terminal anytime.
 
@@ -100,14 +109,17 @@ If Bluetooth is congested or you want a wired connection:
 3. Run:
 
 - **macOS / Linux:**
+
   ```bash
   ./run_usb.sh bioglow_bryan.py
   ```
 
 - **Windows:**
+
   ```cmd
   run_usb.bat bioglow_bryan.py
   ```
+
   *(or `.\run_usb.ps1 bioglow_bryan.py` in PowerShell)*
 
 ---
@@ -117,14 +129,17 @@ If Bluetooth is congested or you want a wired connection:
 Validate and compile your MicroPython script into bytecode without connecting to the physical robot. This catches syntax errors instantly:
 
 - **macOS / Linux:**
+
   ```bash
   ./compile.sh bioglow_bryan.py
   ```
 
 - **Windows:**
+
   ```cmd
   compile.bat bioglow_bryan.py
   ```
+
   *(or `.\compile.ps1 bioglow_bryan.py` in PowerShell)*
 
 ---
@@ -170,6 +185,7 @@ python robot.py run-ble
 ## 🌐 Alternative: Pybricks Web IDE (In-Browser)
 
 You can also program and run code directly in your browser with zero installation:
+
 1. Open Google Chrome or Microsoft Edge.
 2. Navigate to **[code.pybricks.com](https://code.pybricks.com)**.
 3. Turn on the hub and click the **Bluetooth icon** (top-left) to pair.
