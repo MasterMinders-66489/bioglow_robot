@@ -286,7 +286,8 @@ def run5() -> None:
 
     runindex += 1 #increment run index so next run is run 5
 
-def run6() -> None: #Omar Mission 2 exploring seeds.
+#________Omar's Mission 2 exploring seeds. (run 6)___________________________
+def run6() -> None: 
     global runindex
 
     initrun6(0)
@@ -319,7 +320,8 @@ def run6() -> None: #Omar Mission 2 exploring seeds.
 
     runindex += 1
 
-def run7() -> None:
+#_______________Omar's Mission 1 Drone Survey (run 7)____________________________________
+def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
     global runindex
 
     initrun6(0)
