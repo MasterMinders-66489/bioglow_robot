@@ -86,6 +86,17 @@ def initrun6(angle: Number) -> None:
     motorattachmentleft.reset_angle(0)
     motorattachmentright.reset_angle(0)
 
+def initrun7(angle: Number) -> None:
+    """Resets run sensors and treats the left attachment's current position as 300 degrees."""
+    hub.system.set_stop_button((Button.CENTER))
+
+    motordriveleft.reset_angle(0)
+    motordriveright.reset_angle(0)
+    drivebase.reset()
+    hub.imu.reset_heading(angle)
+    motorattachmentleft.reset_angle(300)
+    motorattachmentright.reset_angle(0)
+
 def catcherr(err: BaseException) -> bool:
     stopmotors()
 
@@ -286,20 +297,41 @@ def run6() -> None: #Omar Mission 2 exploring seeds.
     #     motorattachmentright.run_target(1110, 0) # 0 is down 
     #     motorattachmentright.run_target(1110, 500) # 500 is up
     # motorattachmentright.run_target(1110, 0) # bang down again before turning
-    turnto(-50) # going to west 90
+    turnto(-55) # going to west 90
     #motorattachmentright.run_target(1110, 500) # take it up to hit the basket
-    drivebase.straight(252)
-    motorattachmentleft.run_target(600, 240)
-    drivebase.straight(-26)
-    motorattachmentleft.run_target(600, 240)
-    drivebase.straight(-15)
-    motorattachmentleft.run_target(600, 260)
+    drivebase.straight(135)
+    motorattachmentleft.run_target(1100, 130)
+    drivebase.straight(-20)
+    motorattachmentleft.run_target(1100, 160, wait=False)
+    drivebase.straight(-50)
+    motorattachmentleft.run_target(800, 170)
+    #motorattachmentleft.run_target(800, 130)
+    drivebase.straight(-30)
+    drivebase.straight(-126)
+    turnto(10)
     drivebase.straight(-326)
+    motorattachmentleft.run_target(800, 300)
     # turnto(-10) # adjust position to face the hook
     # motorattachmentleft.run_target(1110, 720) # drop down left fork to grab the ring
     # drivebase.straight(-30) # drive back with the ring
     # turnto(-80) # go home
     # drivebase.straight(-600)
+
+    runindex += 1
+
+def run7() -> None:
+    global runindex
+
+    initrun6(0)
+    motorattachmentleft.run_target(800, 550)
+    drivebase.straight(900)
+    turnto(-30)
+    drivebase.straight(50)
+    turnto(-50)
+    drivebase.straight(20)
+    turnto(-70)
+    turnto(0)
+    drivebase.straight(-970)
 
     runindex += 1
 
@@ -379,6 +411,7 @@ runs = [ # [Icon, Callback]
     [digits[4], run4],
     [digits[5], run5],
     [digits[6], run6],
+    [digits[7], run7],
     [icons["battery"], batteryinfo]
 ]
 numruns: int = len(runs)
