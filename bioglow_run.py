@@ -157,41 +157,33 @@ def run1() -> None:
 
    runindex +=1
 
-def run2() -> None:
+def run2() -> None: #eric's run
     global runindex
 
     initrun(0)
 
-    # brush mission
-    motorattachmentright.run_target(1110, 145)
-    drivebase.straight(680)
-    drivebase.straight(-160)
-    drivebase.straight(150)
-    # topsoil mission
-    turnto(-30)
-    drivebase.straight(175)
-    motorattachmentright.run_target(1110, 610)
-    drivebase.straight(-140)
-    # minecart mission
-    turnto(70)
-    drivebase.straight(245)
-    motorattachmentleft.run_target(350, 610)
-    turnto(100)
-    drivebase.straight(-150)
-    turnto(210)
-    drivebase.straight(700)
+    motorattachmentright.run_angle(134679, 200)
+    drivebase.straight(455)
+    drivebase.turn (-36)
+    drivebase.straight(386)
+    motorattachmentright.run_angle(5000,-300)
+    motorattachmentright.run_angle(200, 550)
+    motorattachmentright.run_angle(300, -300)
+    drivebase.turn(40)
+    motorattachmentright.run_angle(10900, 760)
+    drivebase.turn(82)
+    drivebase.straight(-105)
+    drivebase.turn(90)
+    drivebase.straight(-55)
+    drivebase.turn(10)
+    drivebase.straight(500)
+    drivebase.turn(-80)
+    drivebase.straight(1000)
+  
+
+  
 
     runindex += 1
-
-def cross() -> None:
-    global runindex
-    #drivebase.settings(1000, 1000, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
-    initrun(90)
-    drivebase.straight(475)  # faster speed to cross the field
-    drivebase.straight(-475)
-    #drivebase.settings(600, 500, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
-    runindex += 1
-
 def run3() -> None: #Omar's run
     global runindex
     
