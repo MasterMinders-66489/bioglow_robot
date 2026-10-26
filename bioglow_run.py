@@ -184,6 +184,17 @@ def run2() -> None: #eric's run
   
 
     runindex += 1
+
+
+def cross() -> None:
+    global runindex
+    #drivebase.settings(1000, 1000, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
+    initrun(90)
+    drivebase.straight(475)  # faster speed to cross the field
+    drivebase.straight(-475)
+    #drivebase.settings(600, 500, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
+    runindex += 1
+    
 def run3() -> None: #Omar's run
     global runindex
     
