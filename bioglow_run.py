@@ -295,7 +295,7 @@ def run6() -> None:
 
     initrun6(0)
 
-    motorattachmentright.run_target(1110, 500) #1110 is max speed 500 is up direction, starts from 0
+    #motorattachmentright.run_target(1110, 500) #1110 is max speed 500 is up direction, starts from 0
     drivebase.straight(375)
     # for _ in range(2): # number of bang bang - 1
     #     motorattachmentright.run_target(1110, 0) # 0 is down 
@@ -306,11 +306,11 @@ def run6() -> None:
     drivebase.straight(135)
     motorattachmentleft.run_target(1100, 130)
     drivebase.straight(-20)
-    motorattachmentleft.run_target(1100, 160, wait=False)
-    drivebase.straight(-50)
-    motorattachmentleft.run_target(800, 170)
+    motorattachmentleft.run_target(1100, 170, wait=False)
+    drivebase.straight(-80)
+    #motorattachmentleft.run_target(800, 170)
     #motorattachmentleft.run_target(800, 130)
-    drivebase.straight(-30)
+    #drivebase.straight(-30)
     drivebase.straight(-126)
     turnto(10)
     drivebase.straight(-326)
@@ -329,14 +329,16 @@ def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
 
     initrun6(0)
     motorattachmentleft.run_target(800, 550)
-    drivebase.straight(900)
-    turnto(-30)
-    drivebase.straight(50)
-    turnto(-50)
-    drivebase.straight(20)
-    turnto(-70)
+    drivebase.straight(520)
+    turnto(-11)
+    drivebase.straight(370)
+    turnto(-60)
+    #drivebase.straight(50)
+   # turnto(-50)
+   # drivebase.straight(20)
+   # turnto(-70)
     turnto(0)
-    drivebase.straight(-970)
+    drivebase.straight(-950)
 
     runindex += 1
 
