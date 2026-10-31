@@ -341,7 +341,28 @@ def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
     drivebase.straight(-950)
 
     runindex += 1
+    
+def run9() -> None:
+    global runindex
+    initrun(0)
 
+    motorattachmentright.run_target(500,125)
+    drivebase.straight(460)
+    motorattachmentright.run_target(500,370)
+    drivebase.straight(-170)
+    motorattachmentright.run_target(400,-10)
+    drivebase.straight(-50)
+    motorattachmentright.run_target(500,400)
+    turnto(-40)
+    drivebase.straight(500)
+    turnto(60)
+    drivebase.straight(295)
+    motorattachmentleft.run_target(400,-270)
+    drivebase.straight(-250)
+    turnto(150)
+    drivebase.straight(550)
+
+    runindex += 1
 
 # ================================ Image bitmaps ================================
 
@@ -413,12 +434,13 @@ runindex: int = 0
 runs = [ # [Icon, Callback]
     [digits[1], run1],
     [digits[2], run2],
-    [Icon.ARROW_RIGHT, cross],
     [digits[3], run3],
     [digits[4], run4],
     [digits[5], run5],
     [digits[6], run6],
     [digits[7], run7],
+    [digits[8], run8],
+    [digits[9], run9],
     [icons["battery"], batteryinfo]
 ]
 numruns: int = len(runs)
