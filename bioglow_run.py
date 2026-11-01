@@ -320,7 +320,7 @@ def run6() -> None:
     # drivebase.straight(-30) # drive back with the ring
     # turnto(-80) # go home
     # drivebase.straight(-600)
-
+    #motorattachmentleft.run_target(800, 550)
     runindex += 1
 
 #_______________Omar's Mission 1 Drone Survey (run 7)____________________________________
@@ -331,16 +331,34 @@ def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
     motorattachmentleft.run_target(800, 550)
     drivebase.straight(520)
     turnto(-11)
-    drivebase.straight(370)
+    drivebase.straight(350)
     turnto(-60)
     #drivebase.straight(50)
    # turnto(-50)
    # drivebase.straight(20)
    # turnto(-70)
     turnto(0)
-    drivebase.straight(-950)
+    drivebase.straight(-200)
+    turnto(-50)
+    drivebase.straight(440)
+    turnto(0)
+    drivebase.straight(200)
+    turnto(50)
+    drivebase.straight(360)
+    motorattachmentright.run_target(500, -550)
+    motorattachmentright.run_target(1100, 0)
+    turnto(0)
+    drivebase.straight(400)
+
 
     runindex += 1
+
+def run8() -> None:
+    global runindex
+    initrun(0)
+    motorattachmentright.run_target(500,125)
+    runindex += 1
+
     
 def run9() -> None:
     global runindex
