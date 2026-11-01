@@ -452,6 +452,7 @@ runindex: int = 0
 runs = [ # [Icon, Callback]
     [digits[1], run1],
     [digits[2], run2],
+    [Icon.ARROW_RIGHT, cross],
     [digits[3], run3],
     [digits[4], run4],
     [digits[5], run5],
