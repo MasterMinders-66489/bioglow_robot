@@ -353,10 +353,26 @@ def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
 
     runindex += 1
 
+#________Alekhya's Missions flip the rock & Lucky Leaves. (run 8)___________________________
 def run8() -> None:
     global runindex
+
     initrun(0)
-    motorattachmentright.run_target(500,125)
+    motordriveleft.dc(35)
+    motordriveright.dc(35)
+
+    # <<<< Your code for run 6 goes here <<<<
+    drivebase.straight(500)
+    drivebase.straight(-350)
+    turnto(30)
+    drivebase.straight(550)
+    turnto(-33)
+    drivebase.straight(380)
+    motorattachmentright.run_target(100,120)
+    drivebase.straight(-440)
+    turnto(33)
+    drivebase.straight(-690)
+
     runindex += 1
 
     
