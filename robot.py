@@ -112,6 +112,202 @@ def run_command(cmd_args: list[str]) -> int:
     except KeyboardInterrupt:
         print("\n⏹️ Disconnected from hub.")
         return 0
+def run_with_live_reload(conntype: str, target_file: Path, hub_name: str | None = None) -> int:
+    """
+    Connects to the Pybricks hub (BLE or USB), uploads and starts target_file,
+    and watches target_file for changes on disk to automatically stop, recompile,
+    upload, and restart the program without disconnecting.
+    """
+    # If invoked outside .venv, re-exec inside .venv so pybricksdev is available
+    try:
+        import pybricksdev  # noqa: F401
+    except ImportError:
+        win_py = WORKSPACE_DIR / ".venv" / "Scripts" / "python.exe"
+        unix_py = WORKSPACE_DIR / ".venv" / "bin" / "python"
+        venv_py = win_py if win_py.exists() else (unix_py if unix_py.exists() else None)
+        if venv_py and Path(sys.executable).resolve() != venv_py.resolve():
+            return subprocess.call([str(venv_py), str( Path(__file__).resolve() )] + sys.argv[1:])
+        print("❌ Error: pybricksdev is not installed in the current Python environment.")
+        print("Run: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt")
+        return 1
+
+    import asyncio
+    import threading
+    from pybricksdev.compile import compile_multi_file
+    from pybricksdev.connections.pybricks import (
+        ConnectionState,
+        HubCapabilityFlag,
+        StatusFlag,
+    )
+
+    async def _connect_hub():
+        if conntype == "ble":
+            from pybricksdev.ble import find_device as find_ble
+            from pybricksdev.connections.pybricks import PybricksHubBLE
+
+            print(f"📡 Searching for {hub_name or 'any hub with Pybricks service'}...")
+            device_or_address = await find_ble(hub_name)
+            hub = PybricksHubBLE(device_or_address)
+        elif conntype == "usb":
+            from usb.core import find as find_usb
+            from pybricksdev.connections.pybricks import PybricksHubUSB
+            from pybricksdev.usb import (
+                EV3_USB_PID,
+                LEGO_USB_VID,
+                MINDSTORMS_INVENTOR_USB_PID,
+                NXT_USB_PID,
+                SPIKE_ESSENTIAL_USB_PID,
+                SPIKE_PRIME_USB_PID,
+            )
+
+            def is_pybricks_usb(dev):
+                return (
+                    dev.idVendor == LEGO_USB_VID
+                    and dev.idProduct
+                    in [
+                        NXT_USB_PID,
+                        EV3_USB_PID,
+                        SPIKE_PRIME_USB_PID,
+                        SPIKE_ESSENTIAL_USB_PID,
+                        MINDSTORMS_INVENTOR_USB_PID,
+                    ]
+                    and dev.product.endswith("Pybricks")
+                )
+
+            device_or_address = find_usb(custom_match=is_pybricks_usb)
+            if device_or_address is None:
+                print("❌ Pybricks Hub not found over USB.", file=sys.stderr)
+                sys.exit(1)
+            hub = PybricksHubUSB(device_or_address)
+        else:
+            raise ValueError(f"Unknown connection type: {conntype}")
+
+        await hub.connect()
+        hub.print_output = True
+        hub._enable_line_handler = True
+        hub.script_dir = str(target_file.parent)
+        return hub
+
+    async def _upload_and_start(hub, is_reload: bool = False) -> bool:
+        abi = (
+            (6, 1)
+            if (hub._capability_flags & HubCapabilityFlag.USER_PROG_MULTI_FILE_MPY6_1_NATIVE)
+            else (hub._mpy_abi_version or 6)
+        )
+        try:
+            mpy = await compile_multi_file(str(target_file), abi)
+        except Exception:
+            print(f"\n❌ Compilation error in '{target_file.name}' — fix and save again to reload.")
+            return False
+
+        if is_reload:
+            print(f"\n🔄 Detected save — reloading '{target_file.name}' on hub...")
+
+        if bool(hub.status_observable.value & StatusFlag.USER_PROGRAM_RUNNING):
+            try:
+                await hub.stop_user_program()
+                for _ in range(40):
+                    if not bool(hub.status_observable.value & StatusFlag.USER_PROGRAM_RUNNING):
+                        break
+                    await asyncio.sleep(0.05)
+                await asyncio.sleep(0.15)
+            except Exception as e:
+                print(f"⚠️ Could not stop running program cleanly: {e}")
+
+        hub.log_file = None
+        hub.output = []
+        hub._stdout_buf.clear()
+        hub.print_output = True
+        hub._enable_line_handler = True
+        hub.script_dir = str(target_file.parent)
+
+        if hub._mpy_abi_version:
+            await hub.run(str(target_file), wait=False)
+        else:
+            await hub.download_user_program(mpy)
+            await hub.start_user_program()
+
+        print(f"✅ Running '{target_file.name}' on hub!")
+        print(
+            f"👀 Live Reload active: Save '{target_file.name}' (Cmd+S / Ctrl+S) to auto-upload, "
+            "press Enter to restart, or Ctrl+C to disconnect.\n"
+        )
+        return True
+
+    async def _runner():
+        hub = await _connect_hub()
+        manual_reload_event = asyncio.Event()
+        loop = asyncio.get_running_loop()
+
+        if sys.stdin.isatty():
+            def _stdin_listener():
+                while True:
+                    line = sys.stdin.readline()
+                    if not line:
+                        break
+                    loop.call_soon_threadsafe(manual_reload_event.set)
+
+            t = threading.Thread(target=_stdin_listener, daemon=True)
+            t.start()
+
+        try:
+            await _upload_and_start(hub, is_reload=False)
+            last_mtime_ns = target_file.stat().st_mtime_ns if target_file.exists() else 0
+            last_bytes = target_file.read_bytes() if target_file.exists() else b""
+
+            while True:
+                await asyncio.sleep(0.25)
+
+                if hub.connection_state_observable.value == ConnectionState.DISCONNECTED:
+                    print("\n⚠️ Hub disconnected. Waiting 2s to reconnect (or press Ctrl+C to exit)...")
+                    await asyncio.sleep(2.0)
+                    try:
+                        hub = await _connect_hub()
+                        await _upload_and_start(hub, is_reload=False)
+                    except Exception:
+                        continue
+
+                if manual_reload_event.is_set():
+                    manual_reload_event.clear()
+                    if target_file.exists():
+                        last_mtime_ns = target_file.stat().st_mtime_ns
+                        last_bytes = target_file.read_bytes()
+                    await _upload_and_start(hub, is_reload=True)
+                    continue
+
+                if target_file.exists():
+                    try:
+                        current_mtime_ns = target_file.stat().st_mtime_ns
+                    except OSError:
+                        continue
+
+                    if current_mtime_ns != last_mtime_ns:
+                        # Short debounce so atomic editor saves complete
+                        await asyncio.sleep(0.15)
+                        try:
+                            last_mtime_ns = target_file.stat().st_mtime_ns
+                            current_bytes = target_file.read_bytes()
+                        except OSError:
+                            continue
+
+                        if current_bytes != last_bytes:
+                            last_bytes = current_bytes
+                            await _upload_and_start(hub, is_reload=True)
+        finally:
+            try:
+                if hub.connection_state_observable.value == ConnectionState.CONNECTED:
+                    await hub.disconnect()
+            except Exception:
+                pass
+
+    try:
+        asyncio.run(_runner())
+        return 0
+    except KeyboardInterrupt:
+        print("\n⏹️ Disconnected from hub.")
+        return 0
+
+
 def scan_bluetooth_devices():
     """Scans for nearby Pybricks hubs via Bluetooth Low Energy."""
     try:
@@ -203,27 +399,43 @@ Examples:
             print("""
 Usage:
   ./run_ble.sh [file] [hub_name]
-  python robot.py run-ble [file] [--name <hub_name>]
+  python robot.py run-ble [file] [--name <hub_name>] [--no-watch] [--no-wait]
 
 Parameters:
-  file      (Optional) Name or path of the Python script to run (e.g. bioGlow_lincoln.py)
-  hub_name  (Optional) Bluetooth name of the hub (e.g. "BioGlow")
+  file        (Optional) Name or path of the Python script to run (e.g. bioGlow_lincoln.py)
+  hub_name    (Optional) Bluetooth name of the hub (e.g. "BioGlow")
+  --no-watch  Disable automatic live reload on file save
+  --no-wait   Upload, start, and immediately disconnect
 """)
             sys.exit(0)
 
         target_file = None
+        hub_name = None
         extra_args = []
+        use_live_reload = True
         i = 2
         while i < len(sys.argv):
             arg = sys.argv[i]
             if arg in ("--name", "-n") and i + 1 < len(sys.argv):
-                extra_args.extend(["--name", sys.argv[i + 1]])
+                hub_name = sys.argv[i + 1]
+                extra_args.extend(["--name", hub_name])
                 i += 2
+            elif arg == "--no-watch":
+                use_live_reload = False
+                i += 1
+            elif arg == "--watch":
+                use_live_reload = True
+                i += 1
+            elif arg in ("--no-wait", "--no-start", "--stay-connected"):
+                use_live_reload = False
+                extra_args.append(arg)
+                i += 1
             elif not arg.startswith("-") and target_file is None:
                 target_file = arg
                 i += 1
-            elif not arg.startswith("-") and "--name" not in extra_args and "-n" not in extra_args:
+            elif not arg.startswith("-") and hub_name is None:
                 # 2nd positional parameter is treated as hub name
+                hub_name = arg
                 extra_args.extend(["--name", arg])
                 i += 1
             else:
@@ -232,6 +444,8 @@ Parameters:
                 
         resolved_file = resolve_target_file(target_file)
         print(f"🚀 Running '{resolved_file.name}' over Bluetooth (BLE)...")
+        if use_live_reload:
+            sys.exit(run_with_live_reload("ble", resolved_file, hub_name))
         sys.exit(run_command(base_cmd + ["run", "ble", str(resolved_file)] + extra_args))
 
     elif cmd in ("run-usb", "usb"):
@@ -239,19 +453,32 @@ Parameters:
             print("""
 Usage:
   ./run_usb.sh [file]
-  python robot.py run-usb [file]
+  python robot.py run-usb [file] [--no-watch] [--no-wait]
 
 Parameters:
-  file      (Optional) Name or path of the Python script to run
+  file        (Optional) Name or path of the Python script to run
+  --no-watch  Disable automatic live reload on file save
+  --no-wait   Upload, start, and immediately disconnect
 """)
             sys.exit(0)
 
         target_file = None
         extra_args = []
+        use_live_reload = True
         i = 2
         while i < len(sys.argv):
             arg = sys.argv[i]
-            if not arg.startswith("-") and target_file is None:
+            if arg == "--no-watch":
+                use_live_reload = False
+                i += 1
+            elif arg == "--watch":
+                use_live_reload = True
+                i += 1
+            elif arg in ("--no-wait", "--no-start", "--stay-connected"):
+                use_live_reload = False
+                extra_args.append(arg)
+                i += 1
+            elif not arg.startswith("-") and target_file is None:
                 target_file = arg
                 i += 1
             else:
@@ -260,6 +487,8 @@ Parameters:
                 
         resolved_file = resolve_target_file(target_file)
         print(f"🔌 Running '{resolved_file.name}' over USB...")
+        if use_live_reload:
+            sys.exit(run_with_live_reload("usb", resolved_file))
         sys.exit(run_command(base_cmd + ["run", "usb", str(resolved_file)] + extra_args))
 
     elif cmd in ("compile", "check"):
@@ -290,8 +519,9 @@ Parameters:
         p = Path(cmd)
         if p.exists() or (WORKSPACE_DIR / p).exists() or (WORKSPACE_DIR / f"{p}.py").exists():
             resolved_file = resolve_target_file(cmd)
+            hub_name = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith("-") else None
             print(f"🚀 Running '{resolved_file.name}' over Bluetooth (BLE)...")
-            sys.exit(run_command(base_cmd + ["run", "ble", str(resolved_file)] + sys.argv[2:]))
+            sys.exit(run_with_live_reload("ble", resolved_file, hub_name))
         else:
             print(f"Unknown command: '{cmd}'. Run 'python robot.py --help' for usage.")
             sys.exit(1)

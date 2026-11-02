@@ -92,11 +92,13 @@ Turn on your SPIKE Prime hub (blinking/pulsing blue light).
   ```
 
 > [!NOTE]
-> **Why does the script stay connected by default?**
-> By default, `pybricksdev` stays attached to your hub to stream real-time sensor data and `print(...)` statements to your terminal while your code runs. Because mission selector scripts use an infinite `while True:` loop, the program stays active on the robot until you stop it.
->
-> - **To run standalone and exit immediately**: Add `--no-wait`.
-> - **To disconnect manually**: Press `Ctrl+C` in your terminal anytime.
+> **Live Reload is Active by Default!**
+> When you connect via `run_ble` or `run_usb`, the runner stays attached to your hub to stream real-time `print(...)` logs **and watches your Python script for changes**:
+> - **Auto-Upload on Save**: Every time you save (`Cmd+S` / `Ctrl+S`) in your editor, the runner automatically compiles the updated file, stops the current program on the hub remotely, uploads the new bytecode over the existing connection, and starts it—no need to touch the hub or reconnect Bluetooth.
+> - **Manual Restart**: Press **`Enter`** in the terminal at any time to re-upload and restart the script on the hub.
+> - **Disable Live Reload**: Pass `--no-watch` if you do not want file saves to auto-reload.
+> - **Run Standalone & Exit Immediately**: Add `--no-wait`.
+> - **Disconnect Manually**: Press `Ctrl+C` in your terminal anytime.
 
 ---
 
