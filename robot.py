@@ -112,6 +112,20 @@ def run_command(cmd_args: list[str]) -> int:
     except KeyboardInterrupt:
         print("\n⏹️ Disconnected from hub.")
         return 0
+def _init_win32_ble() -> None:
+    """Initializes WinRT MTA apartment on Windows for Bleak Bluetooth support."""
+    if sys.platform == "win32":
+        try:
+            from bleak_winrt._winrt import MTA, init_apartment
+            init_apartment(MTA)
+        except ImportError:
+            try:
+                from winrt._winrt import MTA, init_apartment
+                init_apartment(MTA)
+            except ImportError:
+                pass
+
+
 def run_with_live_reload(conntype: str, target_file: Path, hub_name: str | None = None) -> int:
     """
     Connects to the Pybricks hub (BLE or USB), uploads and starts target_file,
@@ -130,6 +144,8 @@ def run_with_live_reload(conntype: str, target_file: Path, hub_name: str | None 
         print("❌ Error: pybricksdev is not installed in the current Python environment.")
         print("Run: python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt")
         return 1
+
+    _init_win32_ble()
 
     import asyncio
     import threading
@@ -310,6 +326,7 @@ def run_with_live_reload(conntype: str, target_file: Path, hub_name: str | None 
 
 def scan_bluetooth_devices():
     """Scans for nearby Pybricks hubs via Bluetooth Low Energy."""
+    _init_win32_ble()
     try:
         import asyncio
         from bleak import BleakScanner
