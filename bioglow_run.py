@@ -345,7 +345,7 @@ def run7() -> None: #run7 Mission #1 Drone Survey Omar's run
     drivebase.straight(200)
     turnto(50)
     drivebase.straight(360)
-    motorattachmentright.run_target(500, -550)
+    motorattachmentright.run_target(500, -300)
     motorattachmentright.run_target(1100, 0)
     turnto(0)
     drivebase.straight(400)
