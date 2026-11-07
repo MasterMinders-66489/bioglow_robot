@@ -167,15 +167,15 @@ def run2() -> None:
 
     # <<<< Your code for run 6 goes here <<<<
     drivebase.straight(500)
-    drivebase.straight(-350)
-    turnto(30)
-    drivebase.straight(550)
-    turnto(-33)
-    drivebase.straight(380)
-    motorattachmentright.run_target(100,120)
-    drivebase.straight(-440)
-    turnto(33)
-    drivebase.straight(-690)
+    drivebase.straight(-500)
+    # turnto(30)
+    # drivebase.straight(550)
+    # turnto(-33)
+    # drivebase.straight(380)
+    # motorattachmentright.run_target(100,120)
+    # drivebase.straight(-440)
+    # turnto(33)
+    # drivebase.straight(-690)
 
     runindex += 1
 
@@ -204,7 +204,7 @@ def run3() -> None: #eric's run
     drivebase.turn(40)
     motorattachmentright.run_angle(10900, 760)
     drivebase.turn(81)
-    drivebase.straight(-105)
+    drivebase.straight(-90)
     drivebase.turn(88)
     drivebase.straight(-65)
     drivebase.turn(10)
@@ -251,14 +251,15 @@ def run4() -> None:
     # turnto(-80) # go home
     # drivebase.straight(-600)
     #motorattachmentleft.run_target(800, 550)
+    motorattachmentleft.run_target(800, 550)
     runindex += 1
 
 #_______________Omar's Mission 1 Drone Survey (run 7)____________________________________
 def run5() -> None: #run7 Mission #1 Drone Survey Omar's run
     global runindex
 
-    initrun6(0)
-    motorattachmentleft.run_target(800, 550)
+    #initrun6(0)
+   
     drivebase.straight(520)
     turnto(-11)
     drivebase.straight(350)
@@ -418,12 +419,12 @@ runindex: int = 0
 runs = [ # [Icon, Callback]
     [digits[1], run1],
     [digits[2], run2],
-    [Icon.ARROW_RIGHT, cross],
     [digits[3], run3],
     [digits[4], run4],
     [digits[5], run5],
     [digits[6], run6],
     [digits[7], run7],
+    [Icon.ARROW_RIGHT, cross],
     [icons["battery"], batteryinfo]
 ]
 numruns: int = len(runs)
