@@ -507,35 +507,35 @@ def run8() -> None:
     #lower to free up 
     motorattachmentright.run_target(600, 60)
 
+    # # motorattachmentright.run_target(600, 0)
+    # # # Back up 115 mm to clear the vine and reposition in front of the observation deck
+    # drivebase.straight(-115)
+    # # Lift up arms above ground to avoid vine and get below red lifting rods.
+    # # Lower both forks to 0 deg first to reset gear slack
+    # motorattachmentleft.run_target(600, 0, wait=False)
     # motorattachmentright.run_target(600, 0)
-    # # Back up 115 mm to clear the vine and reposition in front of the observation deck
-    drivebase.straight(-115)
-    # Lift up arms above ground to avoid vine and get below red lifting rods.
-    # Lower both forks to 0 deg first to reset gear slack
-    motorattachmentleft.run_target(600, 0, wait=False)
-    motorattachmentright.run_target(600, 0)
 
-    # =========================================================================
-    # STAGE 3: LIFT THE OBSERVATION DECK (DUAL MOTOR + DRIVE ASSIST)
-    # =========================================================================
-    # Position both left (-60 deg) and right (+60 deg) forks at entry height so they
-    # clear the vine and align right underneath the observation deck's red lifting rods
-    motorattachmentleft.run_target(600, -60, wait=False)
-    motorattachmentright.run_target(600, 60)
+    # # =========================================================================
+    # # STAGE 3: LIFT THE OBSERVATION DECK (DUAL MOTOR + DRIVE ASSIST)
+    # # =========================================================================
+    # # Position both left (-60 deg) and right (+60 deg) forks at entry height so they
+    # # clear the vine and align right underneath the observation deck's red lifting rods
+    # motorattachmentleft.run_target(600, -60, wait=False)
+    # motorattachmentright.run_target(600, 60)
 
-    # Drive forward 95 mm to slide both left and right forks under the red lifting rods
-    drivebase.straight(110)
+    # # Drive forward 95 mm to slide both left and right forks under the red lifting rods
+    # drivebase.straight(110)
 
-    # Lift both forks simultaneously (right -> +620 deg, left -> -620 deg) while creeping
-    # forward 75 mm in 8 steps so both motors and the drive wheels lift the observation deck
-    liftobservationdeck(
-        target_angle=620,        # Right forklift target angle (+ is up, deg)
-        left_target_angle=-620,  # Left forklift target angle (- is up, deg)
-        total_distance_mm=75,    # Forward distance while lifting (mm)
-        steps=8,                 # Number of coordinated lift + drive steps
-        lift_speed=350,          # Forklift lifting speed (deg/s)
-        drive_speed=100,         # Slow forward drive speed (mm/s)
-    )
+    # # Lift both forks simultaneously (right -> +620 deg, left -> -620 deg) while creeping
+    # # forward 75 mm in 8 steps so both motors and the drive wheels lift the observation deck
+    # liftobservationdeck(
+    #     target_angle=620,        # Right forklift target angle (+ is up, deg)
+    #     left_target_angle=-620,  # Left forklift target angle (- is up, deg)
+    #     total_distance_mm=75,    # Forward distance while lifting (mm)
+    #     steps=8,                 # Number of coordinated lift + drive steps
+    #     lift_speed=350,          # Forklift lifting speed (deg/s)
+    #     drive_speed=100,         # Slow forward drive speed (mm/s)
+    # )
 
     # Restore global drivebase settings (600, 500, 300, 250) for subsequent runs
     drivebase.settings(*run3_saved_drive_settings)
