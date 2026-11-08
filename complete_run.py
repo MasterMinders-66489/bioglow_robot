@@ -162,6 +162,7 @@ def run2() -> None:
     global runindex
 
     initrun(0)
+    hub.system.set_stop_button((Button.CENTER))
     motordriveleft.dc(35)
     motordriveright.dc(35)
 
@@ -184,6 +185,7 @@ def cross() -> None:
     global runindex
     #drivebase.settings(1000, 1000, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
     initrun(90)
+    hub.system.set_stop_button((Button.CENTER))
     drivebase.straight(475)  # faster speed to cross the field
     drivebase.straight(-475)
     #drivebase.settings(600, 500, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
@@ -224,7 +226,7 @@ def run4() -> None:
     global runindex
 
     initrun6(0)
-
+    hub.system.set_stop_button((Button.CENTER))
     #motorattachmentright.run_target(1110, 500) #1110 is max speed 500 is up direction, starts from 0
     drivebase.straight(375)
     # for _ in range(2): # number of bang bang - 1
@@ -258,8 +260,7 @@ def run4() -> None:
 def run5() -> None: #run7 Mission #1 Drone Survey Omar's run
     global runindex
 
-    #initrun6(0)
-   
+    initrun6(0)
     drivebase.straight(520)
     turnto(-11)
     drivebase.straight(350)
@@ -313,7 +314,7 @@ def run6() -> None:
         drivebase.settings(straight_speed=217) # mm/s, pick what you want
         drivebase.straight(500)
     finally:
-        drivebase.settings(*saved)             # back to normal
+        drivebase.settings(*saved)             # back to normaly
     drivebase.straight(-40)
     drivebase.straight(80)
     drivebase.straight(-130)
@@ -336,6 +337,8 @@ def run7() -> None:
     motorattachmentright.run_target(500,370)
     drivebase.straight(-170)
     motorattachmentright.run_target(400,-10)
+    turnto(10)
+    turnto(0)
     drivebase.straight(-50)
     motorattachmentright.run_target(500,400)
     turnto(-40)
