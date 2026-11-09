@@ -167,8 +167,8 @@ def run2() -> None:
     motordriveright.dc(35)
 
     # <<<< Your code for run 6 goes here <<<<
-    drivebase.straight(500)
-    drivebase.straight(-500)
+    drivebase.straight(550)
+    drivebase.straight(-550)
     # turnto(30)
     # drivebase.straight(550)
     # turnto(-33)
@@ -186,8 +186,7 @@ def cross() -> None:
     #drivebase.settings(1000, 1000, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
     initrun(90)
     hub.system.set_stop_button((Button.CENTER))
-    drivebase.straight(475)  # faster speed to cross the field
-    drivebase.straight(-475)
+    drivebase.straight(2000)  # faster speed to cross the field
     #drivebase.settings(600, 500, 300, 250) # straight_speed, straight_acceleration, turn_rate, turn_acceleration
     runindex += 1
     
@@ -238,7 +237,7 @@ def run4() -> None:
     drivebase.straight(135)
     motorattachmentleft.run_target(1100, 130)
     drivebase.straight(-20)
-    motorattachmentleft.run_target(1100, 170, wait=False)
+    motorattachmentleft.run_target(1100, 185, wait=False)
     drivebase.straight(-80)
     #motorattachmentleft.run_target(800, 170)
     #motorattachmentleft.run_target(800, 130)
@@ -263,7 +262,7 @@ def run5() -> None: #run7 Mission #1 Drone Survey Omar's run
     initrun6(0)
     drivebase.straight(520)
     turnto(-11)
-    drivebase.straight(350)
+    drivebase.straight(360)
     turnto(-60)
     #drivebase.straight(50)
    # turnto(-50)
@@ -274,8 +273,8 @@ def run5() -> None: #run7 Mission #1 Drone Survey Omar's run
     turnto(-50)
     drivebase.straight(440)
     turnto(0)
-    drivebase.straight(200)
-    turnto(50)
+    drivebase.straight(250)
+    turnto(60)
     drivebase.straight(360)
     motorattachmentright.run_target(500, -300)
     motorattachmentright.run_target(1100, 0)
@@ -311,13 +310,13 @@ def run6() -> None:
     saved = drivebase.settings()           # (straight_speed, straight_accel, turn_rate, turn_accel)
     try:
         drivebase.straight(40)
-        drivebase.settings(straight_speed=217) # mm/s, pick what you want
-        drivebase.straight(500)
+        drivebase.settings(straight_speed=115) # mm/s, pick what you want
+        drivebase.straight(300)
     finally:
         drivebase.settings(*saved)             # back to normaly
     drivebase.straight(-40)
-    drivebase.straight(80)
-    drivebase.straight(-130)
+    
+    drivebase.straight(-110)
     turnto(110)
     drivebase.straight(340)
     turnto(160)
@@ -367,20 +366,20 @@ def run8() -> None:
     #       * Positive (+) angle -> Lifts right forklift UP.
     # =========================================================================
     initrun(0)
-    print("Battery: {}% ({} mV)".format(batterypercent(), hub.battery.voltage()))
+    # print("Battery: {}% ({} mV)".format(batterypercent(), hub.battery.voltage()))
 
     # Save global drivebase settings (600, 500, 300, 250) and slow down the drivetrain
     # for Run 3 so the wheels don't slip and straight paths stay accurate
-    run3_saved_drive_settings = drivebase.settings()
-    drivebase.settings(
-        straight_speed=300,         # Reduced from 600 mm/s for accurate straight driving
-        straight_acceleration=300,  # Reduced from 500 mm/s^2 to prevent wheel slip on start/stop
-        turn_rate=200,              # Reduced from 300 deg/s for controlled turns
-        turn_acceleration=200,      # Reduced from 250 deg/s^2 for smooth turn starts/stops
-    )
+    # run3_saved_drive_settings = drivebase.settings()
+    # drivebase.settings(
+    #     straight_speed=300,         # Reduced from 600 mm/s for accurate straight driving
+    #     straight_acceleration=300,  # Reduced from 500 mm/s^2 to prevent wheel slip on start/stop
+    #     turn_rate=200,              # Reduced from 300 deg/s for controlled turns
+    #     turn_acceleration=200,      # Reduced from 250 deg/s^2 for smooth turn starts/stops
+    # )
 
     angle_tolerance = 5  # Angle margin (deg) within target that counts as reaching position
-    step_timer = StopWatch()
+    # step_timer = StopWatch()
 
     # -------------------------------------------------------------------------
     # HELPER: Dual-Motor Observation Deck Lift with Forward Drive Assist
@@ -508,8 +507,8 @@ def run8() -> None:
     motorattachmentright.run_target(600, 60)
 
     # # motorattachmentright.run_target(600, 0)
-    # # # Back up 115 mm to clear the vine and reposition in front of the observation deck
-    # drivebase.straight(-115)
+    # # Back up 115 mm to clear the vine and reposition in front of the observation deck
+    drivebase.straight(-115)
     # # Lift up arms above ground to avoid vine and get below red lifting rods.
     # # Lower both forks to 0 deg first to reset gear slack
     # motorattachmentleft.run_target(600, 0, wait=False)
@@ -538,9 +537,9 @@ def run8() -> None:
     # )
 
     # Restore global drivebase settings (600, 500, 300, 250) for subsequent runs
-    drivebase.settings(*run3_saved_drive_settings)
+    # drivebase.settings(*run3_saved_drive_settings)
 
-    # runindex += 1 # increment run index so next run is run 9
+    runindex += 1 # increment run index so next run is run 9
 
 
 
