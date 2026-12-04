@@ -2,7 +2,7 @@ from pybricks.hubs import PrimeHub
 from pybricks.pupdevices import Motor, ColorSensor, UltrasonicSensor
 from pybricks.parameters import Button, Color, Direction, Port, Side, Stop, Icon
 from pybricks.robotics import DriveBase
-from pybricks.tools import wait, Matrix
+from pybricks.tools import wait, Matrix, StopWatch
 
 hub = PrimeHub()
 hub.system.set_stop_button((Button.BLUETOOTH))
@@ -382,109 +382,83 @@ def run8() -> None:
     # step_timer = StopWatch()
 
     # -------------------------------------------------------------------------
-    # HELPER: Dual-Motor Observation Deck Lift with Forward Drive Assist
+    # HELPER: Progressive Tapping Motion to Slide the Sample off the Tree Limb
     # -------------------------------------------------------------------------
-    def liftobservationdeck(
-        target_angle: int = 620,
-        left_target_angle: int = -620,
-        total_distance_mm: float = 75,
-        steps: int = 8,
-        lift_speed: int = 350,
-        drive_speed: int = 100,
-        step_timeout_ms: int = 800,
-        lift_torque: int = 800,
+    def tap_sample_off(
+        tap_stages=None,
+        pause_ms: int = 50,
+        clear_angle: int = 175,
     ) -> None:
-        """Lifts BOTH the left and right forklift attachments simultaneously while
-        slowly driving forward in small steps so both attachment motors and the
-        drivebase wheels work together to push the observation deck up.
+        """Slides the sample off the tree limb using a progressively more
+        aggressive tapping motion on the left lateral arm.
+
+        Each entry in tap_stages is:
+            (retract_angle, push_angle, push_speed, torque_limit)
+        - retract_angle: inward wind-up angle (-) before tapping (None = use current pos)
+        - push_angle:    outward target angle (+) to slide the sample off
+        - push_speed:    motor speed (deg/s) for the outward tap
+        - torque_limit:  motor torque limit (mNm) for this tap
+        - clear_angle:   if the arm angle reaches/exceeds this angle (+) after a push,
+                         assume the sample has been removed and exit the loop early
         """
-        # 1. Save current drivebase and motor torque settings so other runs are not affected
-        saved_settings = drivebase.settings()
-        saved_right_limits = motorattachmentright.control.limits()
+        if tap_stages is None:
+            tap_stages = [
+                (None, 180, 200, 500),  # Tap 1: slow, gentle push to make clean contact
+                (-60,  180, 200, 550),  # Tap 2: short wind-up, light tap
+                (-100, 200, 350, 650),  # Tap 3: medium wind-up, firmer tap
+                (-140, 215, 450, 700),  # Tap 4: deeper wind-up, strong tap
+                (-190, 215, 550, 800),  # Tap 5: full wind-up, aggressive tap
+            ]
+
         saved_left_limits = motorattachmentleft.control.limits()
+        tap_timer = StopWatch()
 
-        # 2. Slow down the drivebase and boost torque to 800 mNm (full power) on BOTH fork motors
-        drivebase.settings(straight_speed=drive_speed)
-        motorattachmentright.control.limits(saved_right_limits[0], saved_right_limits[1], lift_torque)
-        motorattachmentleft.control.limits(saved_left_limits[0], saved_left_limits[1], lift_torque)
-
-        # 3. Calculate how much each fork needs to rotate and how far to drive per step
-        start_right = motorattachmentright.angle()
-        start_left = motorattachmentleft.angle()
-        right_span = target_angle - start_right
-        left_span = left_target_angle - start_left
-        step_dist = total_distance_mm / steps
-
-        print(
-            "=== Lifting Observation Deck (Dual Motor): right={}->{} deg, left={}->{} deg, forward={} mm in {} steps ===".format(
-                start_right, target_angle, start_left, left_target_angle, total_distance_mm, steps
-            )
-        )
-
-        # 4. Step-by-step coordinated lift + forward drive loop
-        for step in range(1, steps + 1):
-            next_right = round(start_right + (right_span * step) / steps)
-            next_left = round(start_left + (left_span * step) / steps)
-
-            # Step A: Start lifting BOTH right (+) and left (-) forklifts simultaneously (non-blocking)
-            motorattachmentright.run_target(lift_speed, next_right, wait=False)
-            motorattachmentleft.run_target(lift_speed, next_left, wait=False)
-
-            # Step B: Drive forward slowly AT THE SAME TIME so the wheels help push the deck up
-            if step_dist != 0:
-                drivebase.straight(step_dist)
-
-            # Step C: Wait up to step_timeout_ms for both forklifts to finish reaching this step's angle
-            step_timer.reset()
-            while not (motorattachmentright.done() and motorattachmentleft.done()):
-                right_ok = abs(motorattachmentright.angle() - next_right) <= angle_tolerance
-                left_ok = abs(motorattachmentleft.angle() - next_left) <= angle_tolerance
-                if right_ok and left_ok:
+        def move_left_safe(speed: int, target: int) -> None:
+            # Compute a safe timeout from travel distance + speed so slow taps
+            # have enough time to finish, while stalled taps never hang forever
+            travel_deg = abs(target - motorattachmentleft.angle())
+            timeout_ms = max(600, (travel_deg * 1000) // speed + 400)
+            motorattachmentleft.run_target(speed, target, wait=False)
+            tap_timer.reset()
+            while not motorattachmentleft.done():
+                if abs(motorattachmentleft.angle() - target) <= angle_tolerance:
                     break
-                if step_timer.time() >= step_timeout_ms:
-                    break
-                if motorattachmentright.stalled() and motorattachmentleft.stalled():
+                if tap_timer.time() >= timeout_ms:
                     break
                 wait(10)
 
-            print(
-                "[Deck Step {}/{}] right={}/{} deg | left={}/{} deg | step_drive={} mm".format(
-                    step,
-                    steps,
-                    motorattachmentright.angle(),
-                    next_right,
-                    motorattachmentleft.angle(),
-                    next_left,
-                    round(step_dist, 1),
-                )
-            )
+        for tap_num, (retract_angle, push_angle, push_speed, torque) in enumerate(tap_stages, 1):
+            # Smooth acceleration on early taps; full snappy acceleration on final taps
+            tap_accel = saved_left_limits[1] if push_speed >= 700 else push_speed * 8
+            motorattachmentleft.control.limits(saved_left_limits[0], tap_accel, torque)
 
-        # 5. Final push on both motors to ensure they reach full target height
-        motorattachmentright.run_target(lift_speed, target_angle, wait=False)
-        motorattachmentleft.run_target(lift_speed, left_target_angle, wait=False)
-        step_timer.reset()
-        while not (motorattachmentright.done() and motorattachmentleft.done()):
-            right_ok = abs(motorattachmentright.angle() - target_angle) <= angle_tolerance
-            left_ok = abs(motorattachmentleft.angle() - left_target_angle) <= angle_tolerance
-            if right_ok and left_ok:
-                break
-            if step_timer.time() >= step_timeout_ms:
-                break
-            if motorattachmentright.stalled() and motorattachmentleft.stalled():
-                break
-            wait(10)
+            # 1. Wind up (retract inward) before striking
+            if retract_angle is not None:
+                retract_speed = min(push_speed, 600)
+                move_left_safe(retract_speed, retract_angle)
+                wait(pause_ms)
 
-        # 6. Hold both forks at the top and restore original torque & speed settings for the next runs
-        motorattachmentright.hold()
+            # 2. Tap outward to progressively slide the sample along the limb
+            move_left_safe(push_speed, push_angle)
+
+            # 3. If the arm swung past clear_angle, the sample is off — stop tapping early
+            current_angle = motorattachmentleft.angle()
+            print("Tap {}: angle={} deg (clear >= {})".format(tap_num, current_angle, clear_angle))
+            if current_angle >= clear_angle:
+                print("Sample cleared! Breaking out of tap loop.")
+                break
+
+            wait(pause_ms)
+
+        # Hold final position and restore original left motor limits for other runs
         motorattachmentleft.hold()
-        motorattachmentright.control.limits(*saved_right_limits)
         motorattachmentleft.control.limits(*saved_left_limits)
-        drivebase.settings(*saved_settings)
 
     # =========================================================================
     # STAGE 1: INITIALIZE & DRIVE TO THE TREE
     # =========================================================================
     # Drive north out of base toward the tree line
+    motorattachmentleft.run_target(600,-120)
     drivebase.straight(630)
     # Turn 90 deg east (right) to head toward the front of the tree
     turnto(90)
@@ -498,10 +472,12 @@ def run8() -> None:
     # =========================================================================
     # Raise the right forklift to 140 deg and drive forward 100 mm to reach the vine
     motorattachmentright.run_target(600, 120)
-    motorattachmentleft.run_target(600, -120)
-    drivebase.straight(100)
-    # # Lift right forklift up to 280 deg to hook/collect the vine, then lower back to 0 deg
-    motorattachmentright.run_target(600, 215)
+    drivebase.straight(106)
+    # Lift right forklift up to 215 deg to hook/collect the vine
+    motorattachmentright.run_target(615, 215)
+    # Progressively tap the left lateral arm outward to slide the sample off the tree limb
+    tap_sample_off()
+    motorattachmentright.run_target(615, 215)
     wait(500)
     #lower to free up 
     motorattachmentright.run_target(600, 60)
@@ -510,35 +486,16 @@ def run8() -> None:
     # # Back up 115 mm to clear the vine and reposition in front of the observation deck
     drivebase.straight(-115)
     # # Lift up arms above ground to avoid vine and get below red lifting rods.
+    motorattachmentright.run_target(600, 350)
     # # Lower both forks to 0 deg first to reset gear slack
-    # motorattachmentleft.run_target(600, 0, wait=False)
-    # motorattachmentright.run_target(600, 0)
-
+    
     # # =========================================================================
-    # # STAGE 3: LIFT THE OBSERVATION DECK (DUAL MOTOR + DRIVE ASSIST)
+    # # STAGE 3: RETURN TRIP HOME
     # # =========================================================================
-    # # Position both left (-60 deg) and right (+60 deg) forks at entry height so they
-    # # clear the vine and align right underneath the observation deck's red lifting rods
-    # motorattachmentleft.run_target(600, -60, wait=False)
-    # motorattachmentright.run_target(600, 60)
-
-    # # Drive forward 95 mm to slide both left and right forks under the red lifting rods
-    # drivebase.straight(110)
-
-    # # Lift both forks simultaneously (right -> +620 deg, left -> -620 deg) while creeping
-    # # forward 75 mm in 8 steps so both motors and the drive wheels lift the observation deck
-    # liftobservationdeck(
-    #     target_angle=620,        # Right forklift target angle (+ is up, deg)
-    #     left_target_angle=-620,  # Left forklift target angle (- is up, deg)
-    #     total_distance_mm=75,    # Forward distance while lifting (mm)
-    #     steps=8,                 # Number of coordinated lift + drive steps
-    #     lift_speed=350,          # Forklift lifting speed (deg/s)
-    #     drive_speed=100,         # Slow forward drive speed (mm/s)
-    # )
-
-    # Restore global drivebase settings (600, 500, 300, 250) for subsequent runs
-    # drivebase.settings(*run3_saved_drive_settings)
-
+    turnto(-90)
+    drivebase.straight(345)
+    turnto(-180)
+    drivebase.straight(500)
     runindex += 1 # increment run index so next run is run 9
 
 
